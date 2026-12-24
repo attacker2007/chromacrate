@@ -1,130 +1,157 @@
 "use strict";
-const paths={
- grid:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
- layers:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
- chart:'<path d="M4 20V4M4 20h17M8 16v-4m5 4V7m5 9V9"/>',
- sliders:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="18" r="2" fill="white"/>',
- spark:'<path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/>',
- shuffle:'<path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3.5-2 5-5m3-5c1-2 2.5-2 4-2h3m-4-4 4 4-4 4"/>',
- arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
- clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
- check:'<path d="m4 12 5 5L20 6"/>',
- plus:'<path d="M12 4v16M4 12h16"/>',
- search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
- low:'<path d="M3 14h4l3-5 4 8 3-3h4"/>',
- medium:'<path d="m13 2-9 12h7l-1 8 10-13h-8z"/>',
- high:'<path d="m3 13 6-8-1 7 5-2-7 10m11-16-3 6 5-1-3 8"/>',
- Home:'<path d="m3 11 9-8 9 8M5 10v10h14V10m-9 10v-7h4v7"/>',
- Focus:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
- Digital:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
- Wellbeing:'<path d="M12 20S3 15 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 11-9 11z"/>'
-};
-function icon(name){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||paths.spark)+'</svg>'}
-document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
-const seed=[
- ['Clear a tiny surface','Choose one small surface and put away the items that don’t belong. ',5,'low','Home'],
- ['Close three tabs','Review three open browser tabs. Bookmark anything useful and close the rest.',3,'low','Digital'],
- ['Write a next step','Pick one unfinished project and write down its smallest next action.',3,'low','Focus'],
- ['Refresh your water','Refill your water bottle and take a few comfortable sips.',2,'low','Wellbeing'],
- ['Sort a download pile','Rename or delete five files in your downloads folder.',7,'medium','Digital'],
- ['Plan tomorrow’s top three','Write down three priorities for tomorrow, in order.',5,'medium','Focus'],
- ['Reset your desk','Put away loose items and wipe down your workspace.',10,'medium','Home'],
- ['Take a movement break','Choose a comfortable stretch or short walk and return when ready.',5,'medium','Wellbeing'],
- ['Organize a folder','Pick one digital folder and sort its contents into clear groups.',15,'high','Digital'],
- ['Outline a mini project','Sketch the goal, first milestone and next three actions for a project.',15,'high','Focus'],
- ['Tidy one shelf','Empty one shelf, sort the items and put back what belongs there.',20,'high','Home'],
- ['Prepare a snack','Choose and prepare a snack that works for you, then clean up.',10,'medium','Wellbeing'],
- ['Capture loose thoughts','Write down everything competing for your attention, then pick one item.',8,'medium','Focus'],
- ['Clear notifications','Review notifications and dismiss the ones that need no action.',4,'low','Digital'],
- ['Fold a small load','Fold a small batch of clean laundry and put it away.',12,'high','Home'],
- ['Take a quiet pause','Sit comfortably and take a few unhurried breaths.',2,'low','Wellbeing']
-].map(([title,description,minutes,energy,category],i)=>({id:'seed-'+i,title,description,minutes,energy,category}));
-const categories=['Home','Focus','Digital','Wellbeing'], levels=['low','medium','high'];
-const key='pocketsprint-v1';
-let data={custom:[],wins:[]};
-try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&Array.isArray(saved.custom)&&Array.isArray(saved.wins))data=saved}catch(e){}
-function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){toast('Storage unavailable. Changes will last for this visit only.')}}
 const $=id=>document.getElementById(id);
-const all=()=>[...seed,...data.custom];
-const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let minutes=5, energy='medium', picked=null, view='home', toastTimeout;
-function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('toast').classList.remove('show'),2800)}
-function choices(){
- $('time-options').innerHTML=[2,5,10,15,30].map(n=>'<button class="choice '+(n===minutes?'selected':'')+'" aria-pressed="'+(n===minutes)+'" data-minutes="'+n+'">'+n+'m</button>').join('');
- $('energy-options').innerHTML=levels.map(l=>'<button class="choice '+(l===energy?'selected':'')+'" aria-pressed="'+(l===energy)+'" data-energy="'+l+'"><span data-icon="'+l+'">'+icon(l)+'</span>'+l[0].toUpperCase()+l.slice(1)+'</button>').join('');
+const samples={coast:'Terracotta Coast',garden:'Night Garden',orbit:'Orbital Study'};
+const storageKey='chromacrate-palettes-v1';
+let palette=[], source='coast.svg', sourceName=samples.coast, activeUrl=null, generation=0, saved=[];
+try{const v=JSON.parse(localStorage.getItem(storageKey));if(Array.isArray(v))saved=v.filter(p=>typeof p.name==='string'&&Array.isArray(p.colors)&&p.colors.every(validHex))}catch(e){}
+function validHex(c){return typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)}
+let toastTimer;
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(saved));return true}catch(e){toast('Browser storage is unavailable or full.');return false}}
+function hex(rgb){return '#'+rgb.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase()}
+function rgb(c){return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16))}
+function distance(a,b){return (a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2}
+// Quantize pixels into a histogram, then cluster weighted colors.
+function extract(bytes,k){
+ const bins=new Map();
+ for(let i=0;i<bytes.length;i+=4){
+  if(bytes[i+3]<128)continue;
+  const r=bytes[i],g=bytes[i+1],b=bytes[i+2], key=((r>>3)<<10)|((g>>3)<<5)|(b>>3);
+  let bin=bins.get(key);if(!bin){bin={sum:[0,0,0],n:0};bins.set(key,bin)}
+  bin.sum[0]+=r;bin.sum[1]+=g;bin.sum[2]+=b;bin.n++;
+ }
+ const points=[...bins.values()].map(v=>({c:v.sum.map(x=>x/v.n),n:v.n})).sort((a,b)=>b.n-a.n);
+ if(!points.length)return [];
+ const centers=[points[0].c];
+ while(centers.length<Math.min(k,points.length)){
+  let best=null,score=-1;
+  for(const p of points){const d=Math.min(...centers.map(c=>distance(c,p.c)))*Math.sqrt(p.n);if(d>score){score=d;best=p}}
+  centers.push(best.c);
+ }
+ let counts=[];
+ for(let step=0;step<14;step++){
+  const sums=centers.map(()=>[0,0,0]);counts=centers.map(()=>0);
+  for(const p of points){let best=0;for(let j=1;j<centers.length;j++)if(distance(p.c,centers[j])<distance(p.c,centers[best]))best=j;
+   counts[best]+=p.n;for(let ch=0;ch<3;ch++)sums[best][ch]+=p.c[ch]*p.n;
+  }
+  centers.forEach((c,j)=>{if(counts[j])centers[j]=sums[j].map(v=>v/counts[j])});
+ }
+ return centers.map((c,i)=>({color:hex(c),n:counts[i]})).filter(p=>p.n).sort((a,b)=>b.n-a.n).map(p=>p.color);
 }
-function eligible(){return all().filter(t=>t.minutes<=minutes&&levels.indexOf(t.energy)<=levels.indexOf(energy))}
-function pick(){const list=eligible();const alternatives=list.filter(t=>t.id!==picked?.id);picked=(alternatives.length?alternatives:list)[Math.floor(Math.random()*(alternatives.length||list.length))]||null;renderPick()}
-function chips(t){return '<div class="chips"><span class="chip">'+t.minutes+' min</span><span class="chip">'+escapeHtml(t.energy)+' energy</span><span class="chip">'+escapeHtml(t.category)+'</span></div>'}
-function renderPick(){
- if(!picked){$('pick-content').innerHTML='<p class="empty">No tasks fit this window. Try more time or energy.</p>';return}
- const t=picked;
- $('pick-content').innerHTML='<div class="pick-icon cat-'+t.category+'">'+icon(t.category)+'</div><h3 class="pick-title">'+escapeHtml(t.title)+'</h3><p class="pick-desc">'+escapeHtml(t.description)+'</p>'+chips(t)+'<button class="primary" id="start-pick"><span data-icon="clock">'+icon('clock')+'</span> Start sprint</button>';
- $('start-pick').onclick=()=>start(t);
+function analyze(){
+ const id=++generation, img=new Image();
+ img.onload=()=>{
+  if(id!==generation)return;
+  try{
+   const canvas=document.createElement('canvas'),scale=Math.min(1,200/Math.max(img.naturalWidth,img.naturalHeight));
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   palette=extract(ctx.getImageData(0,0,canvas.width,canvas.height).data,Number($('size').value));
+   if(!palette.length){toast('This image has no visible pixels.');return}
+   renderPalette();
+  }catch(e){toast('Could not read image pixels. Try a local image file.')}
+ };
+ img.onerror=()=>{if(id===generation)toast('Could not open this image.')};
+ img.src=source;
 }
-function card(t){return '<article class="task-card"><div class="pick-icon cat-'+t.category+'">'+icon(t.category)+'</div><h3>'+escapeHtml(t.title)+'</h3><p>'+escapeHtml(t.description)+'</p>'+chips(t)+'<button class="text-button" data-start="'+escapeHtml(t.id)+'">Start sprint '+icon('arrow')+'</button></article>'}
-function renderQuick(){const candidates=all().filter(t=>t.id!==picked?.id);$('quick-list').innerHTML=[candidates[1],candidates[4],candidates[7]].filter(Boolean).map(card).join('')}
-function renderLibrary(){
- const q=$('search').value.trim().toLowerCase(), c=$('category').value;
- const list=all().filter(t=>(c==='All'||t.category===c)&&[t.title,t.description,t.category,t.energy].join(' ').toLowerCase().includes(q));
- $('library-list').innerHTML=list.length?list.map(card).join(''):'<p class="empty">No matching tasks. Try another search or category.</p>';
+function renderPalette(){
+ $('swatches').replaceChildren();
+ palette.forEach((c,i)=>{
+  const wrap=document.createElement('div');wrap.className='swatch';
+  const block=document.createElement('div');block.className='color-block';block.style.background=c;
+  const edit=document.createElement('label');edit.className='color-edit';edit.title='Edit color '+(i+1);
+  const input=document.createElement('input');input.type='color';input.value=c;input.setAttribute('aria-label','Edit color '+(i+1));
+  input.addEventListener('change',()=>{palette[i]=input.value.toUpperCase();renderPalette()});
+  edit.append(input);block.append(edit);
+  const copy=document.createElement('button');copy.className='hex';copy.textContent=c;copy.title='Copy '+c;copy.onclick=()=>copyColor(c);
+  wrap.append(block,copy);$('swatches').append(wrap);
+ });
+ updateContrastOptions();$('save').disabled=$('export').disabled=!palette.length;
 }
-function renderHistory(){
- const wins=data.wins, total=wins.reduce((n,w)=>n+w.minutes,0);
- const days=new Set(wins.map(w=>new Date(w.date).toLocaleDateString())).size;
- $('stats').innerHTML=[[wins.length,'Completed sprints'],[total,'Planned minutes completed'],[days,'Active days']].map(([n,l])=>'<div class="stat"><strong>'+n+'</strong><span>'+l+'</span></div>').join('');
- $('history-list').innerHTML='<h2>Recent wins</h2>'+(wins.length?wins.slice(0,100).map(w=>'<div class="history-row"><div><strong>'+escapeHtml(w.title)+'</strong><div class="muted">'+new Date(w.date).toLocaleString()+'</div></div><span class="chip">'+w.minutes+' min</span></div>').join(''):'<p class="empty">Your first completed sprint will appear here.</p>');
+async function copyColor(c){
+ try{await navigator.clipboard.writeText(c);toast('Copied '+c)}
+ catch(e){const box=document.createElement('textarea');box.value=c;box.style.position='fixed';box.style.opacity='0';document.body.append(box);box.select();let ok=false;try{ok=document.execCommand('copy')}catch(err){}box.remove();toast(ok?'Copied '+c:'Copy unavailable. Color: '+c)}
 }
-function navigate(v){
- if(!['home','library','history'].includes(v))v='home';
- view=v;document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==v+'-view');
- document.querySelectorAll('.nav-item').forEach(el=>{el.classList.toggle('active',el.dataset.view===v);if(el.dataset.view===v)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
- $('crumb').textContent={home:'Sprint desk',library:'Task library',history:'Win history'}[v];
- if(v==='library')renderLibrary();if(v==='history')renderHistory();
+function luminance(c){const a=rgb(c).map(v=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]}
+function contrastRatio(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function updateContrastOptions(){
+ const colors=[...new Set([...palette,'#000000','#FFFFFF'])];
+ for(const [id,defaultColor] of [['fg','#000000'],['bg','#FFFFFF']]){
+  const el=$(id),old=el.value;el.replaceChildren();
+  colors.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;el.append(o)});
+  el.value=colors.includes(old)?old:defaultColor;
+ }
+ updateContrast();
 }
-document.addEventListener('click',e=>{
- const v=e.target.closest('[data-view]');if(v){location.hash=v.dataset.view;navigate(v.dataset.view);return}
- const m=e.target.closest('[data-minutes]'),en=e.target.closest('[data-energy]');
- if(m||en){if(m)minutes=Number(m.dataset.minutes);if(en)energy=en.dataset.energy;choices();pick();renderQuick();return}
- const s=e.target.closest('[data-start]');if(s){const t=all().find(x=>x.id===s.dataset.start);if(t)start(t);return}
- const close=e.target.closest('[data-close]');if(close)$(close.dataset.close).close();
+function updateContrast(){
+ const a=$('fg').value,b=$('bg').value;if(!validHex(a)||!validHex(b))return;
+ const r=contrastRatio(a,b);$('ratio').textContent=r.toFixed(2)+':1';
+ $('rating').textContent=r>=7?'AAA · normal text':r>=4.5?'AA · normal text':r>=3?'AA · large text only':'Below AA';
+ $('contrast-preview').style.color=a;$('contrast-preview').style.background=b;
+}
+$('fg').onchange=$('bg').onchange=updateContrast;
+function showSource(src,name,sample){
+ source=src;sourceName=name;$('preview').src=src;$('preview').alt=name;$('source-name').textContent=name;
+ document.querySelectorAll('[data-sample]').forEach(b=>{const on=b.dataset.sample===sample;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on))});
+ analyze();
+}
+document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{
+ if(activeUrl){URL.revokeObjectURL(activeUrl);activeUrl=null}
+ const s=b.dataset.sample;showSource(s+'.svg',samples[s],s);
 });
-$('shuffle').onclick=()=>{pick();renderQuick()};
-$('category').innerHTML=['All',...categories].map(c=>'<option>'+c+'</option>').join('');
-$('search').oninput=renderLibrary;$('category').onchange=renderLibrary;
-$('add-task').onclick=()=>$('task-dialog').showModal();
-$('task-form').onsubmit=e=>{
- e.preventDefault();const f=new FormData(e.currentTarget);
- const title=f.get('title').trim(),description=f.get('description').trim(),m=Number(f.get('minutes'));
- if(!title||!description||!Number.isInteger(m)||m<1||m>60){toast('Please enter a task name, instructions and valid minutes.');return}
- data.custom.push({id:'custom-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),title,description,minutes:m,energy:f.get('energy'),category:f.get('category')});
- save();e.currentTarget.reset();$('task-dialog').close();$('search').value='';$('category').value='All';renderLibrary();toast('Task saved to your library.');
-};
-let current=null, remaining=0, deadline=0, running=false, interval;
-function updateTimer(){
- if(!current)return;
- if(running)remaining=Math.max(0,deadline-Date.now());
- const seconds=Math.ceil(remaining/1000);
- $('timer-display').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
- $('timer-ring').style.setProperty('--progress',(remaining/(current.minutes*60000)*100)+'%');
- if(running&&remaining===0){running=false;clearInterval(interval);$('timer-status').textContent='Time is up';$('pause').textContent='Restart';}
+$('upload').onclick=()=>$('file').click();
+function loadFile(file){
+ if(!file)return;
+ if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)){toast('Choose a PNG, JPG, WebP or GIF image.');return}
+ if(file.size>20*1024*1024){toast('Image must be 20 MB or smaller.');return}
+ if(activeUrl)URL.revokeObjectURL(activeUrl);
+ activeUrl=URL.createObjectURL(file);showSource(activeUrl,file.name,null);
 }
-function start(t){
- clearInterval(interval);current=t;remaining=t.minutes*60000;running=true;deadline=Date.now()+remaining;
- $('timer-title').textContent=t.title;$('timer-status').textContent='Sprint running';$('pause').textContent='Pause';
- updateTimer();$('sprint-dialog').showModal();interval=setInterval(updateTimer,250);
+$('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+for(const event of ['dragenter','dragover','dragleave','drop']){
+ $('drop').addEventListener(event,e=>{e.preventDefault();e.stopPropagation();$('drop').classList.toggle('drag',event==='dragenter'||event==='dragover');if(event==='drop')loadFile(e.dataTransfer.files[0])});
 }
-$('pause').onclick=()=>{
- if(!current)return;
- if(running){updateTimer();running=false;clearInterval(interval);$('pause').textContent=remaining?'Resume':'Restart';$('timer-status').textContent=remaining?'Paused':'Time is up'}
- else{if(!remaining)remaining=current.minutes*60000;deadline=Date.now()+remaining;running=true;$('pause').textContent='Pause';$('timer-status').textContent='Sprint running';clearInterval(interval);interval=setInterval(updateTimer,250)}updateTimer();
+$('size').onchange=analyze;
+function updateCount(){$('count').textContent=saved.length}
+$('save').onclick=()=>{if(!palette.length)return;$('palette-name').value=sourceName.replace(/\.[^.]+$/,'');$('save-dialog').showModal()};
+$('cancel').onclick=()=>$('save-dialog').close();
+$('save-form').onsubmit=e=>{
+ e.preventDefault();const name=$('palette-name').value.trim();if(!name)return;
+ saved.unshift({name,colors:[...palette],date:new Date().toISOString()});
+ if(!persist()){saved.shift();return}
+ updateCount();$('save-dialog').close();toast('Palette saved locally.');
 };
-$('complete').onclick=()=>{
- if(!current)return;
- data.wins.unshift({title:current.title,minutes:current.minutes,date:new Date().toISOString()});save();
- $('sprint-dialog').close();if(view==='history')renderHistory();toast('Small win recorded!');
-};
-$('sprint-dialog').addEventListener('close',()=>{clearInterval(interval);running=false;current=null});
-$('today').textContent=new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(new Date());
+function renderCollection(){
+ const area=$('collection');area.replaceChildren();
+ if(!saved.length){const p=document.createElement('p');p.className='hint';p.textContent='No saved palettes yet. Save one from the workspace to start your collection.';area.append(p);return}
+ saved.forEach((p,i)=>{
+  const row=document.createElement('div');row.className='saved-row';
+  const name=document.createElement('strong');name.textContent=p.name;
+  const colors=document.createElement('div');colors.className='mini-colors';
+  p.colors.forEach(c=>{const s=document.createElement('i');s.style.background=c;s.title=c;colors.append(s)});
+  const load=document.createElement('button');load.className='outline';load.textContent='Load';load.onclick=()=>{
+   ++generation;palette=[...p.colors];renderPalette();sourceName=p.name;
+   $('source-name').textContent='Source unchanged · saved palette loaded';location.hash='workspace';navigate('workspace');toast('Palette loaded.');
+  };
+  const remove=document.createElement('button');remove.className='outline';remove.textContent='Delete';remove.onclick=()=>{
+   if(!confirm('Delete this saved palette?'))return;
+   const old=saved.splice(i,1)[0];if(!persist()){saved.splice(i,0,old);return}updateCount();renderCollection();
+  };
+  row.append(name,colors,load,remove);area.append(row);
+ });
+}
+function navigate(tab){
+ const isSaved=tab==='saved';$('workspace').hidden=isSaved;$('saved').hidden=!isSaved;
+ document.querySelectorAll('[data-tab]').forEach(a=>{const on=a.dataset.tab===(isSaved?'saved':'workspace');a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(isSaved)renderCollection();
+}
 window.addEventListener('hashchange',()=>navigate(location.hash.slice(1)));
-choices();pick();renderQuick();navigate(location.hash.slice(1));
+$('export').onclick=()=>{
+ if(!palette.length)return;
+ const format=$('format').value;let content,type;
+ if(format==='css'){content=':root {\n'+palette.map((c,i)=>'  --color-'+(i+1)+': '+c+';').join('\n')+'\n}\n';type='text/css'}
+ if(format==='json'){content=JSON.stringify({name:sourceName,colors:palette},null,2)+'\n';type='application/json'}
+ if(format==='svg'){content='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(palette.length*120)+' 150">'+palette.map((c,i)=>'<rect x="'+(i*120)+'" width="120" height="150" fill="'+c+'"/><text x="'+(i*120+60)+'" y="130" text-anchor="middle" font-family="sans-serif" font-size="14" fill="'+(contrastRatio(c,'#000000')>=4.5?'#000000':'#FFFFFF')+'">'+c+'</text>').join('')+'</svg>';type='image/svg+xml'}
+ const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download='chromacrate-palette.'+format;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Export prepared.');
+};
+updateCount();navigate(location.hash.slice(1));analyze();
