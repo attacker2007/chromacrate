@@ -1,72 +1,22 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#231c36">
-  <meta name="description" content="Turn spare minutes into small wins. Pick a time window and energy level, then start a PocketSprint.">
-  <title>PocketSprint — Small time, big little wins</title>
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#272039"><meta name="description" content="Extract, refine and export color palettes from images privately in your browser."><title>ChromaCrate — Color workspace</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"></head>
 <body>
-  <aside class="sidebar">
-    <a class="brand" href="#home" aria-label="PocketSprint home"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 11h24l-4 19H12z" fill="currentColor"/><path d="m10 16 10 7 10-7" fill="none" stroke="#29213c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="m17 6 3-3 3 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><span>Pocket<span class="brand-light">Sprint</span></span></a>
-    <div class="side-label">WORKSPACE</div>
-    <nav aria-label="Workspace">
-      <button class="nav-item active" data-view="home"><span data-icon="grid"></span> Sprint desk</button>
-      <button class="nav-item" data-view="library"><span data-icon="layers"></span> Task library</button>
-      <button class="nav-item" data-view="history"><span data-icon="chart"></span> Win history</button>
-    </nav>
-    <div class="side-bottom"><div class="side-doodle" aria-hidden="true">✦</div><strong>Little wins count.</strong><p>Everything stays on this device. No account needed.</p></div>
-  </aside>
-  <main>
-    <header class="topbar"><div class="breadcrumb"><span class="crumb-dot"></span> Workspace <span class="slash">/</span> <strong id="crumb">Sprint desk</strong></div><div class="top-date" id="today"></div></header>
-    <div class="content">
-      <section id="home-view" class="view">
-        <div class="hero">
-          <div class="hero-copy"><div class="eyebrow hero-tag"><span>✦</span> THE SPRINT DESK</div><h1>Make room for<br><em>small wins.</em></h1><p>Got a few minutes? Find a bite-sized task that fits your time and energy.</p></div>
-          <div class="hero-art" aria-hidden="true">
-            <svg viewBox="0 0 360 230" role="presentation">
-              <defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#ad9ae8" opacity=".4"/></pattern></defs>
-              <rect x="14" y="8" width="330" height="207" rx="32" fill="url(#dots)"/>
-              <ellipse cx="190" cy="116" rx="141" ry="69" transform="rotate(-18 190 116)" fill="none" stroke="#aa92e1" stroke-width="1.5" stroke-dasharray="5 6"/>
-              <g transform="rotate(-12 168 117)"><rect x="105" y="48" width="123" height="146" rx="19" fill="#171127" opacity=".45" transform="translate(7 7)"/><rect x="105" y="48" width="123" height="146" rx="19" fill="#f2e8ff" stroke="#221a33" stroke-width="3"/><rect x="117" y="61" width="99" height="105" rx="12" fill="#d5c3fa"/><circle cx="166" cy="112" r="35" fill="#ffcf75" stroke="#2c2240" stroke-width="3"/><circle cx="166" cy="112" r="27" fill="#fff3d9" stroke="#2c2240" stroke-width="2"/><path d="M166 94v18l13 8" fill="none" stroke="#2c2240" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M148 180h35" stroke="#8c75b4" stroke-width="4" stroke-linecap="round"/></g>
-              <g transform="rotate(16 244 151)"><rect x="218" y="123" width="59" height="58" rx="12" fill="#b8f18c" stroke="#2c2240" stroke-width="3"/><path d="m233 151 9 9 19-22" fill="none" stroke="#2c2240" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
-              <g fill="#ffcf75"><path d="m260 42 4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/><path d="m67 125 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g><circle cx="88" cy="70" r="4" fill="#b8f18c"/><circle cx="305" cy="106" r="4" fill="#ffcf75"/>
-            </svg>
-          </div>
-        </div>
-        <div class="desk-grid">
-          <section class="panel settings">
-            <div class="section-kicker"><span data-icon="sliders"></span> YOUR SETTINGS</div>
-            <h2>Set your window</h2>
-            <p class="muted">Tell us what you have to work with.</p>
-            <fieldset><legend>Time available</legend><div class="time-options" id="time-options"></div></fieldset>
-            <fieldset><legend>Energy level</legend><div class="energy-options" id="energy-options"></div></fieldset>
-            <button class="primary full" id="shuffle"><span data-icon="shuffle"></span> Find another task</button>
-          </section>
-          <section class="panel recommendation">
-            <div class="section-kicker"><span data-icon="spark"></span> YOUR POCKET PICK</div>
-            <div id="pick-content"></div>
-          </section>
-        </div>
-        <section class="quick-section"><div class="section-heading"><div><div class="section-kicker"><span data-icon="layers"></span> EXPLORE</div><h2>More small wins</h2></div><button class="text-button" data-view="library">View library <span data-icon="arrow"></span></button></div><div id="quick-list" class="task-grid"></div></section>
-      </section>
-      <section id="library-view" class="view" hidden>
-        <div class="page-heading"><div class="section-kicker"><span data-icon="layers"></span> WORKSPACE</div><h1>Task library</h1><p class="muted">Browse ready-to-go tasks or add your own.</p></div>
-        <div class="library-tools"><label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Search tasks…" aria-label="Search tasks"></label><select id="category" aria-label="Filter by category"></select><button class="primary" id="add-task"><span data-icon="plus"></span> Add task</button></div>
-        <div id="library-list" class="task-grid library-grid"></div>
-      </section>
-      <section id="history-view" class="view" hidden>
-        <div class="page-heading"><div class="section-kicker"><span data-icon="chart"></span> WORKSPACE</div><h1>Win history</h1><p class="muted">Your completed sprints, saved on this device.</p></div>
-        <div id="stats" class="stats"></div><div id="history-list" class="panel history-list"></div>
-      </section>
-    </div>
-  </main>
-  <dialog id="sprint-dialog"><div class="dialog-body"><button class="close" data-close="sprint-dialog" aria-label="Close sprint">×</button><div class="section-kicker"><span data-icon="clock"></span> SPRINT IN PROGRESS</div><h2 id="timer-title"></h2><div class="timer-ring" id="timer-ring"><div><strong id="timer-display" aria-live="off"></strong><span id="timer-status">Ready when you are</span></div></div><div class="dialog-actions"><button class="secondary" id="pause">Pause</button><button class="primary" id="complete"><span data-icon="check"></span> Mark complete</button></div></div></dialog>
-  <dialog id="task-dialog"><form class="dialog-body" id="task-form"><button type="button" class="close" data-close="task-dialog" aria-label="Close form">×</button><div class="section-kicker"><span data-icon="plus"></span> PERSONAL TASK</div><h2>Add a small win</h2><label>Task name<input name="title" required maxlength="70" placeholder="e.g. Sort my downloads"></label><label>Instructions<textarea name="description" maxlength="180" required placeholder="What should you do?"></textarea></label><div class="form-row"><label>Minutes<input name="minutes" type="number" min="1" max="60" value="5" required></label><label>Energy<select name="energy"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label></div><label>Category<select name="category"><option>Home</option><option>Focus</option><option>Digital</option><option>Wellbeing</option></select></label><button class="primary full" type="submit">Save task</button></form></dialog>
-  <div class="toast" id="toast" role="status"></div>
-  <script src="app.js"></script>
-</body>
-</html>
+<header class="header"><a class="brand" href="#workspace"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Chroma<span>Crate</span></a><nav aria-label="Main navigation"><a href="#workspace" data-tab="workspace" class="active">Workspace</a><a href="#saved" data-tab="saved">Saved palettes <b id="count">0</b></a></nav><div class="privacy"><span>●</span> Private by design</div></header>
+<main>
+<section class="intro"><div class="overline"><span class="line"></span> COLOR WORKBENCH</div><h1>Find the colors <em>within.</em></h1><p>Turn an image into a usable palette. Extract colors, check contrast and export your work.</p></section>
+<section id="workspace">
+<div class="work-grid">
+<section class="card source"><div class="card-head"><div><div class="eyebrow">01 / SOURCE</div><h2>Image canvas</h2></div><button class="outline" id="upload">↑ Upload image</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
+<div class="canvas" id="drop"><img id="preview" src="coast.svg" alt="Illustrated terracotta coast sample"><div class="canvas-label"><span class="live-dot"></span><span id="source-name">Terracotta Coast</span></div></div>
+<div class="sample-row"><span>Try a sample</span><div class="samples"><button data-sample="coast" class="sample selected" aria-pressed="true" title="Terracotta Coast"><img src="coast.svg" alt="Terracotta Coast"></button><button data-sample="garden" class="sample" aria-pressed="false" title="Night Garden"><img src="garden.svg" alt="Night Garden"></button><button data-sample="orbit" class="sample" aria-pressed="false" title="Orbital Study"><img src="orbit.svg" alt="Orbital Study"></button></div></div>
+<p class="hint">Drop a PNG, JPG, WebP or GIF here · up to 20 MB</p></section>
+<section class="card palette"><div class="card-head"><div><div class="eyebrow">02 / EXTRACT</div><h2>Color palette</h2></div><label class="select-label">Colors <select id="size" aria-label="Number of colors"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label></div>
+<div id="swatches" class="swatches" aria-live="polite"></div><p class="hint">Select a hex code to copy it. Use the color dot to edit.</p>
+<div class="actions"><button class="primary" id="save">＋ Save palette</button><button class="outline" id="export">↓ Export</button><select id="format" aria-label="Export format"><option value="css">CSS</option><option value="json">JSON</option><option value="svg">SVG</option></select></div></section>
+</div>
+<section class="card contrast"><div><div class="eyebrow">03 / ACCESSIBILITY</div><h2>Contrast lab</h2><p class="hint">Check a pair of colors for readable text.</p></div><div class="contrast-controls"><label>Text color<select id="fg"></select></label><label>Background<select id="bg"></select></label></div><div class="contrast-result"><div id="contrast-preview">Aa</div><div><strong id="ratio"></strong><div id="rating"></div></div></div></section>
+</section>
+<section id="saved" hidden><div class="card"><div class="eyebrow">YOUR COLLECTION</div><h2>Saved palettes</h2><p class="hint">Saved in this browser on this device.</p><div id="collection"></div></div></section>
+<footer><span>ChromaCrate / Color workbench</span><span>Images stay in your browser.</span></footer>
+</main><div id="toast" role="status"></div><dialog id="save-dialog"><form id="save-form"><h2>Save palette</h2><label>Palette name<input id="palette-name" maxlength="60" required></label><div class="actions"><button type="button" class="outline" id="cancel">Cancel</button><button class="primary">Save</button></div></form></dialog>
+<script src="app.js"></script></body></html>
