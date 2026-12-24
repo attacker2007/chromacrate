@@ -1,34 +1,30 @@
-# PocketSprint
+# ChromaCrate
 
-A tiny, offline-friendly sprint desk for turning spare minutes into manageable wins. Choose your time and energy, get a matching task, run a timer, and keep a local history.
+A private, browser-based color workbench. Extract a palette from an image, edit individual colors, check WCAG text contrast and export CSS, JSON or SVG.
 
-## Use it
+## Run locally
 
-Open `index.html` in a modern browser, or serve the folder locally:
+Serve the folder with any static web server. For example, from this directory:
 
 ```powershell
 python -m http.server 8000
 ```
 
-Visit http://localhost:8000. No build step, account, API or external assets are required.
+Open http://localhost:8000. No build step or dependencies are required.
 
 ## Features
 
-- Time and energy matching across 16 starter tasks
-- Searchable, category-filtered task library
-- Custom tasks saved in browser storage
-- Pause, resume, restart and complete sprint timers
-- Local completion history and summary statistics
+- Three original sample illustrations and local image upload or drag-and-drop
+- Weighted color clustering with 3–8 colors and individual color editing
+- Hex copying, WCAG contrast ratios and text ratings
+- CSS variables, JSON and SVG exports
+- Named palettes saved in browser localStorage
 - Responsive layout and keyboard-accessible controls
 
 ## Privacy
 
-Tasks and history are stored in this browser's localStorage. Clearing site data removes them. Data does not sync between devices. Timer sessions end when the dialog is closed or the page is reloaded.
+Images are processed in the browser and are never uploaded. Saved palettes contain only their names, colors and dates. Browser storage is local to the device and can be cleared in browser settings.
 
-## GitHub Pages
+## Deploy
 
-In the repository settings, open **Pages**, choose **Deploy from a branch**, select **main** and **/(root)**, then save. The site will appear at the repository's Pages URL after deployment.
-
-## Development
-
-The app uses plain HTML, CSS and JavaScript. Run `node --check app.js` to check JavaScript syntax. Serve the directory to test browser interactions.
+Publish the repository using GitHub Pages from the main branch and root folder. The application has no server-side components.
